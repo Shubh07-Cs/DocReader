@@ -17,6 +17,11 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven { url = uri("https://jitpack.io") }
+        // MuPDF is published on Artifex's own server
+        maven {
+            url = uri("https://maven.ghostscript.com/")
+            content { includeGroup("com.artifex.mupdf") }
+        }
     }
 }
 
