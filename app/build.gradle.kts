@@ -83,6 +83,9 @@ dependencies {
     // TalbotGooday PDF Viewer - supports onDraw/onLongPress for text selection
     implementation("com.github.TalbotGooday:AndroidPdfViewer:3.1.0-beta.3")
 
+    // MuPDF engine (new PDF reader)
+    implementation("com.artifex.mupdf:fitz:1.27.0")
+
     // PdfBox-Android for native text extraction (no OCR needed)
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
 

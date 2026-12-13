@@ -81,3 +81,6 @@
 -keepclassmembers class * extends javax.xml.stream.XMLEventFactory {
     public <init>();
 }
+
+# MuPDF talks to native code through these classes
+-keep class com.artifex.mupdf.fitz.** { *; }

@@ -296,7 +296,7 @@ class HomeFragment : Fragment() {
         )
 
         binding.recyclerViewDocuments.apply {
-            layoutManager = LinearLayoutManager(context)
+            layoutManager = LinearLayoutManager(requireContext())
             this.adapter = this@HomeFragment.adapter
         }
     }
