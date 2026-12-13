@@ -283,7 +283,7 @@ class MuPdfReaderEngine(private val fragment: Fragment) : ReaderEngine {
                     holder.image.setImageBitmap(cached)
                 } else {
                     holder.job = r.requestFull(position, thumbW, h) { bmp ->
-                        if (bmp != null && holder.bindingAdapterPosition == position) holder.image.setImageBitmap(bmp)
+                        if (bmp != null && holder.adapterPosition == position) holder.image.setImageBitmap(bmp)
                     }
                 }
                 holder.root.setOnClickListener {
