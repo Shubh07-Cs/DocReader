@@ -11,16 +11,39 @@ import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.roundToInt
 
 /**
- * Wraps the page list and adds pinch zoom, double-tap zoom and sideways panning.
- * Up and down movement while zoomed scrolls the page list itself.
+ * Wraps the page list and adds pinch zoom, double-tap zoom and panning.
+ * It also sorts out taps, long-presses and handle dragging for text selection.
+ * All positions given to [Host] are in the page list's own coordinates.
  */
 class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLayout(context) {
+
+    interface Host {
+        fun onTap(cx: Float, cy: Float)
+
+        /** Returns true if a text selection started. */
+        fun onLongPress(cx: Float, cy: Float): Boolean
+        fun onSelectionDrag(cx: Float, cy: Float)
+
+        /** 0 = none, 1 = start handle, 2 = end handle. */
+        fun hitHandle(cx: Float, cy: Float): Int
+        fun onHandleDrag(which: Int, cx: Float, cy: Float)
+        fun onGestureEnd()
+    }
+
+    var host: Host? = null
 
     var scale = 1f
         private set
     private var tx = 0f
+    private var ty = 0f
+
+    /** True when the page list scrolls up/down (continuous mode). False in swipe-page mode. */
+    var panVertical = true
+
     private var scrollRemainder = 0f
     private var consuming = false
+    private var selectionDrag = false
+    private var handleDrag = 0
 
     var onZoomSettled: (() -> Unit)? = null
     private val settle = Runnable { onZoomSettled?.invoke() }
@@ -43,30 +66,56 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
                 return true
             }
 
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                host?.onTap(contentX(e.x), contentY(e.y))
+                return false
+            }
+
+            override fun onLongPress(e: MotionEvent) {
+                if (host?.onLongPress(contentX(e.x), contentY(e.y)) == true) {
+                    selectionDrag = true
+                    consuming = true
+                    val cancel = MotionEvent.obtain(e)
+                    cancel.action = MotionEvent.ACTION_CANCEL
+                    sendToChildren(cancel)
+                    cancel.recycle()
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                }
+            }
+
             override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
                 if (scale <= 1.001f) return false
                 tx = (tx - dx).coerceIn(width - width * scale, 0f)
-                scrollRemainder += dy / scale
-                val whole = scrollRemainder.toInt()
-                if (whole != 0) {
-                    scrollRemainder -= whole
-                    content.scrollBy(0, whole)
+                if (panVertical) {
+                    scrollRemainder += dy / scale
+                    val whole = scrollRemainder.toInt()
+                    if (whole != 0) {
+                        scrollRemainder -= whole
+                        content.scrollBy(0, whole)
+                    }
+                } else {
+                    ty = (ty - dy).coerceIn(height - height * scale, 0f)
                 }
                 invalidate()
                 return true
             }
 
             override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
-                if (scale <= 1.001f) return false
+                if (scale <= 1.001f || !panVertical) return false
                 content.fling(0, (-vy / scale).roundToInt())
                 return true
             }
         }
     )
 
+    private fun sendToChildren(ev: MotionEvent): Boolean = super.dispatchTouchEvent(ev)
+
+    private fun contentX(x: Float) = (x - tx) / scale
+    private fun contentY(y: Float) = (y - ty) / scale
+
     /** The part of the page list that is on screen, in the page list's own coordinates. */
     fun viewportInContent(): RectF =
-        RectF(-tx / scale, 0f, (width - tx) / scale, height / scale)
+        RectF(-tx / scale, -ty / scale, (width - tx) / scale, (height - ty) / scale)
 
     fun resetZoom() {
         if (scale != 1f) zoomTo(1f, width / 2f, height / 2f)
@@ -78,10 +127,15 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
         if (s < 1.02f) s = 1f
         if (s == old) return
         tx = if (s == 1f) 0f else (fx - (fx - tx) * (s / old)).coerceIn(width - width * s, 0f)
-        content.scrollBy(0, (fy / old - fy / s).roundToInt())
+        if (panVertical) {
+            ty = 0f
+            content.scrollBy(0, (fy / old - fy / s).roundToInt())
+            val pad = if (s > 1f) ((1f - 1f / s) * height).toInt() else 0
+            if (content.paddingBottom != pad) content.setPadding(0, 0, 0, pad)
+        } else {
+            ty = if (s == 1f) 0f else (fy - (fy - ty) * (s / old)).coerceIn(height - height * s, 0f)
+        }
         scale = s
-        val pad = if (s > 1f) ((1f - 1f / s) * height).toInt() else 0
-        if (content.paddingBottom != pad) content.setPadding(0, 0, 0, pad)
         invalidate()
         scheduleSettle()
     }
@@ -93,22 +147,51 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         scaleDetector.onTouchEvent(ev)
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+        val action = ev.actionMasked
+
+        if (action == MotionEvent.ACTION_DOWN) {
             consuming = scale > 1.001f
             scrollRemainder = 0f
+            selectionDrag = false
+            handleDrag = host?.hitHandle(contentX(ev.x), contentY(ev.y)) ?: 0
+            if (handleDrag != 0) {
+                consuming = true
+                parent?.requestDisallowInterceptTouchEvent(true)
+            }
         }
+
+        if (handleDrag != 0) {
+            when (action) {
+                MotionEvent.ACTION_MOVE -> host?.onHandleDrag(handleDrag, contentX(ev.x), contentY(ev.y))
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    handleDrag = 0
+                    host?.onGestureEnd()
+                }
+            }
+            return true
+        }
+
+        if (selectionDrag) {
+            when (action) {
+                MotionEvent.ACTION_MOVE -> host?.onSelectionDrag(contentX(ev.x), contentY(ev.y))
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    selectionDrag = false
+                    host?.onGestureEnd()
+                }
+            }
+            return true
+        }
+
         if (!consuming && (scaleDetector.isInProgress || ev.pointerCount > 1)) {
             consuming = true
             val cancel = MotionEvent.obtain(ev)
             cancel.action = MotionEvent.ACTION_CANCEL
-            super.dispatchTouchEvent(cancel)
+            sendToChildren(cancel)
             cancel.recycle()
         }
         gestures.onTouchEvent(ev)
         if (consuming) {
-            if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
-                scheduleSettle()
-            }
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) scheduleSettle()
             return true
         }
         return super.dispatchTouchEvent(ev)
@@ -116,7 +199,7 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
 
     override fun dispatchDraw(canvas: Canvas) {
         canvas.save()
-        canvas.translate(tx, 0f)
+        canvas.translate(tx, ty)
         canvas.scale(scale, scale)
         super.dispatchDraw(canvas)
         canvas.restore()
@@ -125,6 +208,7 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         tx = tx.coerceIn(w - w * scale, 0f)
+        ty = ty.coerceIn(h - h * scale, 0f)
     }
 
     companion object {

@@ -1,6 +1,9 @@
 package com.example.docreader.reader.mupdf
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
@@ -50,6 +53,10 @@ class MuPdfReaderEngine(private val fragment: Fragment) : ReaderEngine {
     private var indicator: TextView? = null
     private var buttonRow: LinearLayout? = null
     private var contentsButton: TextView? = null
+    private var modeButton: TextView? = null
+    private var selectionBar: LinearLayout? = null
+    private var uiContext: Context? = null
+    private var currentSelection: String? = null
 
     private var doc: MuPdfDocument? = null
     private var renderer: PageRenderer? = null
@@ -69,11 +76,16 @@ class MuPdfReaderEngine(private val fragment: Fragment) : ReaderEngine {
 
     override fun load(context: Context, uri: Uri, fileType: FileType, container: ViewGroup) {
         appContext = context.applicationContext
+        uiContext = context
         uriString = uri.toString()
         progress = ReadingProgressRepository(context)
 
         val v = MuPdfViewer(context)
         v.setNight(pendingNight)
+        val pager = prefs(context).getBoolean(PREF_PAGER, false)
+        v.setPagerMode(pager)
+        v.onSelectionChanged = { text -> showSelectionBar(text) }
+        v.onOpenLink = { uri -> openLink(uri) }
         viewer = v
         val frame = FrameLayout(context)
         frame.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -172,9 +184,17 @@ class MuPdfReaderEngine(private val fragment: Fragment) : ReaderEngine {
         }
         val pagesBtn = pill(context, "Pages") { showThumbnails(context) }
         val contents = pill(context, "Contents") { showOutline(context) }
+        val mode = pill(context, "") { togglePagerMode(context) }
+        modeButton = mode
         contents.visibility = View.GONE
         contentsButton = contents
         row.addView(pagesBtn)
+        row.addView(
+            mode,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(context, 8)
+            }
+        )
         row.addView(
             contents,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -182,6 +202,7 @@ class MuPdfReaderEngine(private val fragment: Fragment) : ReaderEngine {
             }
         )
         buttonRow = row
+        updateModeLabel()
         frame.addView(
             row,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -189,6 +210,77 @@ class MuPdfReaderEngine(private val fragment: Fragment) : ReaderEngine {
                 setMargins(margin, margin, margin, margin)
             }
         )
+    }
+
+    private fun prefs(context: Context) = context.getSharedPreferences("reader_prefs", Context.MODE_PRIVATE)
+
+    private fun updateModeLabel() {
+        val pager = viewer?.isPagerMode() ?: false
+        modeButton?.text = if (pager) "Scroll" else "Swipe"
+    }
+
+    private fun togglePagerMode(context: Context) {
+        val v = viewer ?: return
+        val enable = !v.isPagerMode()
+        v.setPagerMode(enable)
+        prefs(context).edit().putBoolean(PREF_PAGER, enable).apply()
+        updateModeLabel()
+    }
+
+    private fun openLink(uri: String) {
+        val ctx = uiContext ?: return
+        try {
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
+        } catch (_: Throwable) {
+            Toast.makeText(ctx, "No app can open this link", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showSelectionBar(text: String?) {
+        currentSelection = text
+        val ctx = uiContext ?: return
+        val frame = root ?: return
+        selectionBar?.let { frame.removeView(it) }
+        selectionBar = null
+        if (text == null) return
+        val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        bar.addView(pill(ctx, "Copy") { copySelection(); viewer?.clearSelection() })
+        bar.addView(
+            pill(ctx, "Share") {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                }
+                ctx.startActivity(Intent.createChooser(send, "Share text"))
+                viewer?.clearSelection()
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(ctx, 8)
+            }
+        )
+        bar.addView(
+            pill(ctx, "Close") { viewer?.clearSelection() },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(ctx, 8)
+            }
+        )
+        selectionBar = bar
+        frame.addView(
+            bar,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                topMargin = dp(ctx, 16)
+            }
+        )
+    }
+
+    private fun copySelection(): Boolean {
+        val text = currentSelection ?: viewer?.selectedText() ?: return false
+        val ctx = uiContext ?: return false
+        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("PDF text", text))
+        Toast.makeText(ctx, "Copied", Toast.LENGTH_SHORT).show()
+        return true
     }
 
     private fun showMessage(context: Context, text: String) {
@@ -430,8 +522,9 @@ class MuPdfReaderEngine(private val fragment: Fragment) : ReaderEngine {
     }
 
     override fun copyText(): Boolean {
+        if (copySelection()) return true
         appContext?.let {
-            Toast.makeText(it, "Text selection is coming in the next update", Toast.LENGTH_SHORT).show()
+            Toast.makeText(it, "Long-press a word to select text", Toast.LENGTH_SHORT).show()
         }
         return false
     }
@@ -451,5 +544,6 @@ class MuPdfReaderEngine(private val fragment: Fragment) : ReaderEngine {
 
     private companion object {
         const val MAX_MATCHES = 5000
+        const val PREF_PAGER = "pdf_pager_mode"
     }
 }

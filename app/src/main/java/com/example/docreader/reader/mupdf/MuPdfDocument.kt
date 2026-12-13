@@ -6,10 +6,12 @@ import android.graphics.Color
 import android.graphics.RectF
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.util.LruCache
 import com.artifex.mupdf.fitz.Cookie
 import com.artifex.mupdf.fitz.Document
 import com.artifex.mupdf.fitz.Matrix
 import com.artifex.mupdf.fitz.Outline
+import com.artifex.mupdf.fitz.Page
 import com.artifex.mupdf.fitz.SeekableInputStream
 import com.artifex.mupdf.fitz.android.AndroidDrawDevice
 import java.io.File
@@ -156,6 +158,106 @@ class MuPdfDocument private constructor(
         }
     }
 
+    private val infoCache = LruCache<Int, PageInfo>(8)
+
+    /** Text positions and links of one page (cached). */
+    @Synchronized
+    fun pageInfo(page: Int): PageInfo {
+        infoCache.get(page)?.let { return it }
+        val p = doc.loadPage(page)
+        try {
+            val text = extractText(p)
+            val links = ArrayList<PageLink>()
+            try {
+                val raw = p.links
+                if (raw != null) {
+                    for (l in raw) {
+                        val b = l.bounds ?: continue
+                        val rect = RectF(b.x0, b.y0, b.x1, b.y1)
+                        val uri: String? = l.uri
+                        if (uri != null && EXTERNAL.containsMatchIn(uri)) {
+                            links.add(PageLink(listOf(rect), uri, -1))
+                        } else {
+                            val target = try {
+                                doc.pageNumberFromLocation(doc.resolveLink(l))
+                            } catch (_: Throwable) {
+                                -1
+                            }
+                            if (target >= 0) links.add(PageLink(listOf(rect), null, target))
+                        }
+                    }
+                }
+            } catch (_: Throwable) {
+                // links are optional
+            }
+            val annotationCount = links.size
+            for (span in text.findUrls()) {
+                val rects = text.selectionRects(span.start, span.end)
+                if (rects.isEmpty()) continue
+                val cx = rects[0].centerX()
+                val cy = rects[0].centerY()
+                var covered = false
+                for (i in 0 until annotationCount) {
+                    if (links[i].rects[0].contains(cx, cy)) {
+                        covered = true
+                        break
+                    }
+                }
+                if (!covered) links.add(PageLink(rects, span.uri, -1))
+            }
+            val info = PageInfo(text, links)
+            infoCache.put(page, info)
+            return info
+        } finally {
+            p.destroy()
+        }
+    }
+
+    private fun extractText(p: Page): PageText {
+        val st = try {
+            p.toStructuredText()
+        } catch (_: Throwable) {
+            return PageText.EMPTY
+        }
+        try {
+            val blocks = st.blocks ?: return PageText.EMPTY
+            var n = 0
+            for (b in blocks) {
+                val ls = b.lines ?: continue
+                for (ln in ls) n += (ln.chars ?: continue).size
+            }
+            val rects = FloatArray(n * 4)
+            val cps = IntArray(n)
+            val lines = IntArray(n)
+            val blks = IntArray(n)
+            var k = 0
+            var lineId = 0
+            var blockId = 0
+            for (b in blocks) {
+                val ls = b.lines ?: continue
+                for (ln in ls) {
+                    val cs = ln.chars ?: continue
+                    for (ch in cs) {
+                        val q = ch.quad
+                        rects[k * 4] = minOf(q.ul_x, q.ur_x, q.ll_x, q.lr_x)
+                        rects[k * 4 + 1] = minOf(q.ul_y, q.ur_y, q.ll_y, q.lr_y)
+                        rects[k * 4 + 2] = maxOf(q.ul_x, q.ur_x, q.ll_x, q.lr_x)
+                        rects[k * 4 + 3] = maxOf(q.ul_y, q.ur_y, q.ll_y, q.lr_y)
+                        cps[k] = ch.c
+                        lines[k] = lineId
+                        blks[k] = blockId
+                        k++
+                    }
+                    lineId++
+                }
+                blockId++
+            }
+            return PageText(rects, cps, lines, blks)
+        } finally {
+            try { st.destroy() } catch (_: Throwable) {}
+        }
+    }
+
     @Synchronized
     fun outline(): List<OutlineItem> {
         val result = ArrayList<OutlineItem>()
@@ -197,6 +299,7 @@ class MuPdfDocument private constructor(
         private const val DEFAULT_H = 842f
         private const val MAX_OUTLINE_ITEMS = 2000
         private const val MAX_OUTLINE_DEPTH = 6
+        private val EXTERNAL = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
 
         fun open(context: Context, uri: Uri, magic: String = "application/pdf"): MuPdfDocument {
             // Preferred path: read straight from the file descriptor (no copy).

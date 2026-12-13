@@ -92,6 +92,18 @@ class PageRenderer(private val doc: MuPdfDocument) {
         return job
     }
 
+    /** Loads the text positions and links of a page. [onDone] runs on the main thread. */
+    fun requestInfo(page: Int, onDone: (PageInfo?) -> Unit): Job = scope.launch {
+        try {
+            val info = doc.pageInfo(page)
+            withContext(Dispatchers.Main) { onDone(info) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            withContext(Dispatchers.Main) { onDone(null) }
+        }
+    }
+
     fun shutdown() {
         scope.cancel()
         executor.shutdown()
