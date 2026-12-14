@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/home_bg" android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/aboutToolbar" android:layout_width="match_parent" android:layout_height="56dp"
+        app:navigationIcon="@drawable/ic_arrow_back" app:title="About" app:titleTextColor="@color/home_text" />
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/home_chip_stroke" />
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="32dp">
+
+            <ImageView android:layout_width="88dp" android:layout_height="88dp" android:layout_gravity="center_horizontal" android:layout_marginTop="28dp"
+                android:contentDescription="DocReader" android:src="@mipmap/docreadericon_round" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:gravity="center"
+                android:text="DocReader" android:textColor="@color/home_text" android:textSize="24sp" android:textStyle="bold" />
+            <TextView android:id="@+id/aboutVersion" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center"
+                android:text="Version" android:textColor="@color/home_text2" android:textSize="14sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="32dp" android:layout_marginTop="10dp" android:gravity="center"
+                android:text="One reader for all your documents. Everything opens on your device." android:textColor="@color/home_text2" android:textSize="14sp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="16dp" android:layout_marginTop="16dp"
+        android:background="@drawable/bg_about_card" android:orientation="vertical">
+        <LinearLayout android:id="@+id/rowCreator" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground" android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Created by" android:textColor="@color/home_text" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/rowCreatorSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Shubh · Shubh07-Cs on GitHub" android:textColor="@color/home_text2" android:textSize="13sp" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="16dp" android:background="@color/home_chip_stroke" />
+        <LinearLayout android:id="@+id/rowFormats" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground" android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Supported formats" android:textColor="@color/home_text" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/rowFormatsSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="PDF, Word, Excel, PowerPoint, OpenDocument, EPUB, comics, text, Markdown, RTF, JSON, XML, HTML, CSV" android:textColor="@color/home_text2" android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="16dp" android:layout_marginTop="16dp"
+        android:background="@drawable/bg_about_card" android:orientation="vertical">
+        <LinearLayout android:id="@+id/rowUpdate" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground" android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Check for updates" android:textColor="@color/home_text" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/rowUpdateSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="See if a newer version is available" android:textColor="@color/home_text2" android:textSize="13sp" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="16dp" android:background="@color/home_chip_stroke" />
+        <LinearLayout android:id="@+id/rowSource" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground" android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Source code" android:textColor="@color/home_text" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/rowSourceSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="github.com/Shubh07-Cs/DocReader" android:textColor="@color/home_text2" android:textSize="13sp" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="16dp" android:background="@color/home_chip_stroke" />
+        <LinearLayout android:id="@+id/rowIssue" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground" android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Report a problem or suggest a feature" android:textColor="@color/home_text" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/rowIssueSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Opens GitHub Issues" android:textColor="@color/home_text2" android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="16dp" android:layout_marginTop="16dp"
+        android:background="@drawable/bg_about_card" android:orientation="vertical">
+        <LinearLayout android:id="@+id/rowLicenses" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground" android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Open-source licences" android:textColor="@color/home_text" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/rowLicensesSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Libraries that make DocReader possible" android:textColor="@color/home_text2" android:textSize="13sp" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="16dp" android:background="@color/home_chip_stroke" />
+        <LinearLayout android:id="@+id/rowPrivacy" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground" android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Privacy" android:textColor="@color/home_text" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/rowPrivacySub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Your documents never leave your device" android:textColor="@color/home_text2" android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -18,7 +18,7 @@ object GitHubUpdateManager {
     private const val UPDATE_JSON_URL = "https://raw.githubusercontent.com/Shubh07-Cs/DocReader/main/update.json"
     private val executor = Executors.newSingleThreadExecutor()
 
-    fun checkForUpdates(activity: Activity) {
+    fun checkForUpdates(activity: Activity, manual: Boolean = false) {
         executor.execute {
             try {
                 val url = URL(UPDATE_JSON_URL)
@@ -36,16 +36,22 @@ object GitHubUpdateManager {
                     }
                     reader.close()
 
-                    parseAndShowUpdate(activity, response.toString())
+                    parseAndShowUpdate(activity, response.toString(), manual)
                 }
+                else if (manual) toast(activity, "Couldn't check for updates right now")
                 connection.disconnect()
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to check for updates", e)
+                if (manual) toast(activity, "Couldn't check for updates. Are you online?")
             }
         }
     }
 
-    private fun parseAndShowUpdate(activity: Activity, jsonString: String) {
+    private fun toast(activity: Activity, msg: String) {
+        activity.runOnUiThread { android.widget.Toast.makeText(activity, msg, android.widget.Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun parseAndShowUpdate(activity: Activity, jsonString: String, manual: Boolean) {
         try {
             val json = JSONObject(jsonString)
             val latestVersionCode = json.getInt("versionCode")
@@ -67,6 +73,8 @@ object GitHubUpdateManager {
                         showUpdateDialog(activity, latestVersionName, changeLog, downloadUrl)
                     }
                 }
+            } else if (manual) {
+                toast(activity, "You're up to date")
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error parsing update JSON", e)

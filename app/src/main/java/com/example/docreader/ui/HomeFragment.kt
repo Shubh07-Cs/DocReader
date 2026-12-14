@@ -119,6 +119,7 @@ class HomeFragment : Fragment() {
                     R.id.action_refresh -> { checkPermissionAndLoad(); Toast.makeText(context, "Refreshing…", Toast.LENGTH_SHORT).show() }
                     R.id.action_add_file -> openMultipleDocumentsLauncher.launch(arrayOf("*/*"))
                     R.id.action_sort -> showSortDialog()
+                    R.id.action_about -> findNavController().navigate(R.id.action_homeFragment_to_aboutFragment)
                     R.id.action_dark_mode -> {
                         isDarkModeEnabled = !isDarkModeEnabled
                         AppCompatDelegate.setDefaultNightMode(if (isDarkModeEnabled) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO)
