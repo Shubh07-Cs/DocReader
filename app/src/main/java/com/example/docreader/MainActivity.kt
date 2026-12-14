@@ -31,14 +31,7 @@ class MainActivity : AppCompatActivity() {
                 val mimeType = contentResolver.getType(uri) ?: ""
                 val fileName = getFileName(uri)?.lowercase() ?: ""
                 
-                val fileType = when {
-                    mimeType.contains("pdf") || fileName.endsWith(".pdf") -> com.example.docreader.data.FileType.PDF
-                    mimeType.contains("word") || mimeType.contains("doc") || fileName.endsWith(".doc") || fileName.endsWith(".docx") -> com.example.docreader.data.FileType.WORD
-                    mimeType.contains("excel") || mimeType.contains("sheet") || mimeType.contains("xls") || mimeType.contains("csv") || mimeType.contains("comma") || fileName.endsWith(".xls") || fileName.endsWith(".xlsx") || fileName.endsWith(".csv") -> com.example.docreader.data.FileType.SHEETS
-                    mimeType.contains("powerpoint") || mimeType.contains("presentation") || mimeType.contains("ppt") || fileName.endsWith(".ppt") || fileName.endsWith(".pptx") -> com.example.docreader.data.FileType.SLIDES
-                    mimeType.contains("text") || mimeType.contains("txt") || fileName.endsWith(".txt") -> com.example.docreader.data.FileType.TEXT
-                    else -> com.example.docreader.data.FileType.UNKNOWN
-                }
+                val fileType = com.example.docreader.data.FileTypeDetector.detect(this, uri, getFileName(uri), mimeType)
 
                 if (fileType != com.example.docreader.data.FileType.UNKNOWN) {
                     val bundle = Bundle().apply {
@@ -53,7 +46,7 @@ class MainActivity : AppCompatActivity() {
                     val navController = navHostFragment?.navController
                     navController?.navigate(R.id.readerFragment, bundle)
                 } else {
-                    android.widget.Toast.makeText(this, "Unsupported file type", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(this, "DocReader can't open this type of file", android.widget.Toast.LENGTH_LONG).show()
                 }
             }
         }

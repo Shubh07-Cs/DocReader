@@ -28,6 +28,9 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
         fun hitHandle(cx: Float, cy: Float): Int
         fun onHandleDrag(which: Int, cx: Float, cy: Float)
         fun onGestureEnd()
+
+        /** Swipe mode, zoomed in, pulled past the page edge: go to the next (+1) or previous (-1) page. */
+        fun onEdgeSwipe(direction: Int)
     }
 
     var host: Host? = null
@@ -44,6 +47,8 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
     private var consuming = false
     private var selectionDrag = false
     private var handleDrag = 0
+    private var edgePull = 0f
+    private var edgeTriggered = false
 
     var onZoomSettled: (() -> Unit)? = null
     private val settle = Runnable { onZoomSettled?.invoke() }
@@ -85,7 +90,14 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
 
             override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
                 if (scale <= 1.001f) return false
-                tx = (tx - dx).coerceIn(width - width * scale, 0f)
+                val minTx = width - width * scale
+                val newTx = tx - dx
+                if (!panVertical) {
+                    // Remember how far the user pulls past the left/right edge of the page.
+                    if (newTx < minTx) edgePull += minTx - newTx
+                    else if (newTx > 0f) edgePull -= newTx
+                }
+                tx = newTx.coerceIn(minTx, 0f)
                 if (panVertical) {
                     scrollRemainder += dy / scale
                     val whole = scrollRemainder.toInt()
@@ -101,12 +113,25 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
             }
 
             override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
+                if (scale > 1.001f && !panVertical && !edgeTriggered) {
+                    val minTx = width - width * scale
+                    val fast = 1500f * resources.displayMetrics.density
+                    if (tx <= minTx + 1f && vx < -fast) triggerEdge(1)
+                    else if (tx >= -1f && vx > fast) triggerEdge(-1)
+                    return true
+                }
                 if (scale <= 1.001f || !panVertical) return false
                 content.fling(0, (-vy / scale).roundToInt())
                 return true
             }
         }
     )
+
+    private fun triggerEdge(direction: Int) {
+        if (edgeTriggered) return
+        edgeTriggered = true
+        host?.onEdgeSwipe(direction)
+    }
 
     private fun sendToChildren(ev: MotionEvent): Boolean = super.dispatchTouchEvent(ev)
 
@@ -153,6 +178,8 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
             consuming = scale > 1.001f
             scrollRemainder = 0f
             selectionDrag = false
+            edgePull = 0f
+            edgeTriggered = false
             handleDrag = host?.hitHandle(contentX(ev.x), contentY(ev.y)) ?: 0
             if (handleDrag != 0) {
                 consuming = true
@@ -191,7 +218,13 @@ class ZoomLayout(context: Context, private val content: RecyclerView) : FrameLay
         }
         gestures.onTouchEvent(ev)
         if (consuming) {
-            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) scheduleSettle()
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                if (action == MotionEvent.ACTION_UP && !panVertical && scale > 1.001f) {
+                    val need = width * 0.22f
+                    if (edgePull > need) triggerEdge(1) else if (edgePull < -need) triggerEdge(-1)
+                }
+                scheduleSettle()
+            }
             return true
         }
         return super.dispatchTouchEvent(ev)

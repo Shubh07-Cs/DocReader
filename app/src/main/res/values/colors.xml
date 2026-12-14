@@ -22,7 +22,10 @@
     <color name="file_word">#3B82F6</color>
     <color name="file_excel">#10B981</color>
     <color name="file_powerpoint">#F97316</color>
-    <color name="file_text">#8B5CF6</color>
+    <color name="file_text">#6B7280</color>
+    <color name="file_ebook">#8B5CF6</color>
+    <color name="file_odf">#14B8A6</color>
+    <color name="file_comic">#EC4899</color>
     <color name="file_unknown">#6B7280</color>
     
     <!-- Background Colors -->
@@ -49,4 +52,17 @@
     
     <!-- Divider -->
     <color name="divider_line">#30000000</color>
+    <!-- Home -->
+    <color name="home_bg">#F7F8FA</color>
+    <color name="home_card">#FFFFFF</color>
+    <color name="home_search">#EEF1F6</color>
+    <color name="home_text">#1F2328</color>
+    <color name="home_text2">#6B7280</color>
+    <color name="home_section">#5F6368</color>
+    <color name="home_accent">#1A56DB</color>
+    <color name="home_chip_on">#D6E4FF</color>
+    <color name="home_chip_stroke">#DADCE0</color>
+    <color name="home_nav">#F0F2F6</color>
+    <color name="home_nav_pill">#D6E4FF</color>
+    <color name="home_star">#1A56DB</color>
 </resources>

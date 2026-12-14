@@ -4,130 +4,134 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface">
+    android:background="@color/home_bg">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
+        android:background="@color/home_bg"
         app:elevation="0dp">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/readerToolbar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize">
-            
-            <!-- Standard Title -->
+            android:layout_height="56dp"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:contentInsetStartWithNavigation="0dp"
+            app:titleTextColor="@color/home_text">
+
             <TextView
                 android:id="@+id/toolbarTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Document"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                android:layout_gravity="center"
+                android:layout_gravity="start|center_vertical"
                 android:maxLines="1"
-                android:ellipsize="end" />
-                
-            <!-- Search Bar (Hidden by default) -->
+                android:ellipsize="middle"
+                android:text="Document"
+                android:textColor="@color/home_text"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
             <LinearLayout
                 android:id="@+id/searchContainer"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="horizontal"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_search_field"
                 android:gravity="center_vertical"
-                android:visibility="gone"
-                android:background="?attr/colorSurface">
-                
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:visibility="gone">
+
                 <EditText
                     android:id="@+id/searchInput"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:hint="Find..."
+                    android:background="@null"
+                    android:hint="Find in document"
                     android:imeOptions="actionSearch"
                     android:inputType="text"
-                    android:background="@null"
-                    android:padding="8dp" />
-                    
+                    android:maxLines="1"
+                    android:textColor="@color/home_text"
+                    android:textColorHint="@color/home_text2"
+                    android:textSize="15sp" />
+
                 <TextView
                     android:id="@+id/searchCountText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0/0"
-                    android:visibility="gone"
                     android:paddingHorizontal="4dp"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
-                    
+                    android:text="0/0"
+                    android:textColor="@color/home_text2"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
                 <ImageButton
                     android:id="@+id/btnSearchPrev"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:src="@android:drawable/ic_menu_upload"
-                    android:rotation="270"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Previous Match"
+                    android:contentDescription="Previous match"
+                    android:src="@drawable/ic_chevron_up"
                     android:visibility="gone" />
-                    
+
                 <ImageButton
                     android:id="@+id/btnSearchNext"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:src="@android:drawable/ic_menu_upload"
-                    android:rotation="90"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Next Match"
+                    android:contentDescription="Next match"
+                    android:src="@drawable/ic_chevron_down"
                     android:visibility="gone" />
-                    
+
                 <ImageButton
                     android:id="@+id/btnCloseSearch"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:src="@android:drawable/ic_menu_close_clear_cancel"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Close Search" />
+                    android:contentDescription="Close search"
+                    android:src="@drawable/ic_close"
+                    app:tint="@color/home_text2" />
             </LinearLayout>
-
         </androidx.appcompat.widget.Toolbar>
 
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/home_chip_stroke" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Container for Reader Engines -->
     <FrameLayout
         android:id="@+id/readerContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
-            
-    </FrameLayout>
+        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
-    <!-- Loading Overlay -->
     <LinearLayout
         android:id="@+id/loadingOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/colorSurface"
+        android:background="@color/home_bg"
+        android:clickable="true"
+        android:focusable="true"
         android:gravity="center"
         android:orientation="vertical"
         android:visibility="gone"
-        android:clickable="true"
-        android:focusable="true"
         tools:visibility="visible">
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:indeterminate="true"
-            app:indicatorSize="48dp" />
+            app:indicatorColor="@color/home_accent"
+            app:indicatorSize="40dp"
+            app:trackThickness="3dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Opening document..."
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-            android:textColor="?android:attr/textColorSecondary" />
-
+            android:text="Opening document…"
+            android:textColor="@color/home_text2"
+            android:textSize="14sp" />
     </LinearLayout>
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

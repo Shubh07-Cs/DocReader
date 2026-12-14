@@ -2,4 +2,16 @@
 <resources>
     <!-- Divider — more visible white for dark mode -->
     <color name="divider_line">#30FFFFFF</color>
+    <color name="home_bg">#0F1115</color>
+    <color name="home_card">#1A1D23</color>
+    <color name="home_search">#1E2128</color>
+    <color name="home_text">#E8EAED</color>
+    <color name="home_text2">#9AA0A6</color>
+    <color name="home_section">#BDC1C6</color>
+    <color name="home_accent">#8AB4F8</color>
+    <color name="home_chip_on">#2D3340</color>
+    <color name="home_chip_stroke">#3C4043</color>
+    <color name="home_nav">#15181D</color>
+    <color name="home_nav_pill">#2D3A55</color>
+    <color name="home_star">#8AB4F8</color>
 </resources>

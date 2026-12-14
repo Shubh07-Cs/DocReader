@@ -12,9 +12,13 @@
         
         <!-- Status bar -->
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/home_bg</item>
+        <item name="android:navigationBarColor">@color/home_nav</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         
         <!-- Shape appearances -->
+        <item name="materialAlertDialogTheme">@style/DocReader.Dialog</item>
+        <item name="popupMenuStyle">@style/DocReader.Popup</item>
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.DocReader.SmallComponent</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.DocReader.MediumComponent</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.DocReader.LargeComponent</item>

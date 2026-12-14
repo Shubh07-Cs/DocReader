@@ -73,6 +73,7 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.recyclerview)
     implementation(libs.material)
     implementation(libs.androidx.constraintlayout)
     implementation("androidx.documentfile:documentfile:1.0.1")
@@ -80,14 +81,12 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
 
-    // TalbotGooday PDF Viewer - supports onDraw/onLongPress for text selection
-    implementation("com.github.TalbotGooday:AndroidPdfViewer:3.1.0-beta.3")
-
     // MuPDF engine (new PDF reader)
     implementation("com.artifex.mupdf:fitz:1.27.0")
 
-    // PdfBox-Android for native text extraction (no OCR needed)
-    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // On-device OCR (Google ML Kit, model delivered by Play services, so the app stays small)
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition-devanagari:16.0.1")
 
     // Apache POI for legacy Office formats and rich DOCX support
     implementation("org.apache.poi:poi:5.2.5")
@@ -98,6 +97,9 @@ dependencies {
 
     // Markdown rendering
     implementation("io.noties.markwon:core:4.6.2")
+    implementation("io.noties.markwon:ext-tables:4.6.2")
+    implementation("io.noties.markwon:ext-strikethrough:4.6.2")
+    implementation("io.noties.markwon:ext-tasklist:4.6.2")
     
     // RAR extraction for CBR files
     implementation("com.github.junrar:junrar:7.5.5")

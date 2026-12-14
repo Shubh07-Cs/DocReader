@@ -1,177 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:background="?android:attr/colorBackground">
+    android:background="@color/home_bg">
 
-    <com.google.android.material.appbar.AppBarLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        android:fitsSystemWindows="true"
-        app:elevation="0dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/topAppBar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:title="@string/app_name"
-            app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
-            app:titleTextColor="?attr/colorOnSurface"
-            app:menu="@menu/home_menu" />
-
-        <!-- Search Bar with elevation -->
-        <!-- Search View inside Card for Elevation and Styling -->
+        <!-- Search pill -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="12dp"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="4dp"
-            android:backgroundTint="?attr/colorSurfaceContainerHigh"
+            android:layout_height="52dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="10dp"
+            app:cardBackgroundColor="@color/home_search"
+            app:cardCornerRadius="26dp"
+            app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
-            <androidx.appcompat.widget.SearchView
-                android:id="@+id/searchView"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:iconifiedByDefault="false"
-                app:queryHint="Search documents..."
-                app:queryBackground="@android:color/transparent"
-                android:background="@android:color/transparent"
-                app:searchIcon="@drawable/ic_search_24dp" 
-                app:defaultQueryHint="Search documents..." />
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="4dp">
 
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_book"
+                    app:tint="@color/home_accent"
+                    android:importantForAccessibility="no" />
+
+                <EditText
+                    android:id="@+id/searchInput"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:background="@null"
+                    android:hint="Search in DocReader"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:singleLine="true"
+                    android:textColor="@color/home_text"
+                    android:textColorHint="@color/home_text2"
+                    android:textSize="15sp" />
+
+                <ImageButton
+                    android:id="@+id/btnClearSearch"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Clear search"
+                    android:src="@drawable/ic_close"
+                    android:visibility="gone"
+                    app:tint="@color/home_text2" />
+
+                <ImageButton
+                    android:id="@+id/btnViewMode"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Switch between list and grid"
+                    android:src="@drawable/ic_grid"
+                    app:tint="@color/home_text" />
+
+                <ImageButton
+                    android:id="@+id/btnMenu"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="More options"
+                    android:src="@drawable/ic_more_vert"
+                    app:tint="@color/home_text" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Filters -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:scrollbars="none"
+            android:clipToPadding="false"
             android:paddingHorizontal="16dp"
-            android:paddingBottom="16dp"
-            android:clipToPadding="false">
+            android:paddingTop="6dp"
+            android:paddingBottom="2dp"
+            android:scrollbars="none">
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupFilters"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:singleLine="true"
+                app:chipSpacingHorizontal="8dp"
                 app:selectionRequired="true"
-                app:singleSelection="true"
-                app:chipSpacing="10dp">
+                app:singleLine="true"
+                app:singleSelection="true">
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_all"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="All"
-                    android:checked="true" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_bookmarks"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Bookmarks" />
-                    
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_pdf"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="PDF" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_word"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Word" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_slides"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="PPTs" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_sheets"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Excel" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_text"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Text" />
-
+                <com.google.android.material.chip.Chip android:id="@+id/chip_all" style="@style/HomeChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="All" app:chipIconVisible="false" />
+                <com.google.android.material.chip.Chip android:id="@+id/chip_pdf" style="@style/HomeChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PDF" />
+                <com.google.android.material.chip.Chip android:id="@+id/chip_word" style="@style/HomeChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Word" />
+                <com.google.android.material.chip.Chip android:id="@+id/chip_slides" style="@style/HomeChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PPTs" />
+                <com.google.android.material.chip.Chip android:id="@+id/chip_sheets" style="@style/HomeChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Excel" />
+                <com.google.android.material.chip.Chip android:id="@+id/chip_text" style="@style/HomeChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Text" />
+                <com.google.android.material.chip.Chip android:id="@+id/chip_ebooks" style="@style/HomeChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="E-books" />
+                <com.google.android.material.chip.Chip android:id="@+id/chip_odf" style="@style/HomeChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OpenDocument" />
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
 
-    </com.google.android.material.appbar.AppBarLayout>
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
-    <!-- Empty State View -->
-    <LinearLayout
-        android:id="@+id/emptyStateView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:padding="48dp"
-        android:visibility="gone"
-        tools:visibility="visible">
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerViewDocuments"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="88dp" />
 
-        <ImageView
-            android:layout_width="140dp"
-            android:layout_height="140dp"
-            android:src="@drawable/ic_text"
-            android:alpha="0.25"
-            app:tint="?attr/colorPrimary"/>
+            <LinearLayout
+                android:id="@+id/emptyStateView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="40dp"
+                android:visibility="gone">
 
-        <TextView
-            android:layout_width="wrap_content"
+                <ImageView
+                    android:id="@+id/emptyIcon"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:alpha="0.35"
+                    android:src="@drawable/ic_folder"
+                    app:tint="@color/home_accent"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:id="@+id/emptyTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="No documents yet"
+                    android:textColor="@color/home_text"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/emptyText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Tap Import file to open a document"
+                    android:textColor="@color/home_text2"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNav"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="No documents yet"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Browse and select documents\nto get started"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?android:attr/textColorSecondary"
-            android:gravity="center"
-            android:lineSpacingExtra="4dp"/>
-
+            android:background="@color/home_nav"
+            app:elevation="0dp"
+            app:itemActiveIndicatorStyle="@style/HomeNavIndicator"
+            app:itemIconTint="@color/nav_item"
+            app:itemTextColor="@color/nav_item"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/home_nav" />
     </LinearLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerViewDocuments"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:paddingTop="4dp"
-        android:clipToPadding="false"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        app:fastScrollEnabled="true"
-        app:fastScrollHorizontalThumbDrawable="@drawable/fast_scroll_thumb"
-        app:fastScrollHorizontalTrackDrawable="@drawable/fast_scroll_track"
-        app:fastScrollVerticalThumbDrawable="@drawable/fast_scroll_thumb"
-        app:fastScrollVerticalTrackDrawable="@drawable/fast_scroll_track"
-        tools:listitem="@layout/item_document" />
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabImport"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="96dp"
+        android:text="Import file"
+        android:textColor="@color/home_text"
+        app:backgroundTint="@color/home_chip_on"
+        app:icon="@drawable/ic_add"
+        app:iconTint="@color/home_text" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

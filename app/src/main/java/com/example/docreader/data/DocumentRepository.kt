@@ -189,10 +189,15 @@ class DocumentRepository(private val context: Context) {
         val lowerName = fileName.lowercase()
         return when {
             lowerName.endsWith(".pdf") -> FileType.PDF
-            lowerName.endsWith(".docx") || lowerName.endsWith(".doc") -> FileType.WORD
-            lowerName.endsWith(".pptx") || lowerName.endsWith(".ppt") -> FileType.SLIDES
-            lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls") || lowerName.endsWith(".csv") -> FileType.SHEETS
-            lowerName.endsWith(".txt") -> FileType.TEXT
+            lowerName.endsWith(".docx") || lowerName.endsWith(".doc") || lowerName.endsWith(".docm") ||
+                lowerName.endsWith(".dotx") || lowerName.endsWith(".dotm") || lowerName.endsWith(".dot") -> FileType.WORD
+            lowerName.endsWith(".pptx") || lowerName.endsWith(".ppt") || lowerName.endsWith(".pptm") ||
+                lowerName.endsWith(".ppsx") || lowerName.endsWith(".ppsm") || lowerName.endsWith(".pps") ||
+                lowerName.endsWith(".potx") || lowerName.endsWith(".potm") || lowerName.endsWith(".pot") -> FileType.SLIDES
+            lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls") || lowerName.endsWith(".csv") || lowerName.endsWith(".xlsm") ||
+                lowerName.endsWith(".xltx") || lowerName.endsWith(".xltm") || lowerName.endsWith(".xlt") || lowerName.endsWith(".tsv") -> FileType.SHEETS
+            lowerName.endsWith(".txt") || lowerName.endsWith(".text") || lowerName.endsWith(".log") || lowerName.endsWith(".ini") ||
+                lowerName.endsWith(".yaml") || lowerName.endsWith(".yml") || lowerName.endsWith(".conf") || lowerName.endsWith(".properties") -> FileType.TEXT
             lowerName.endsWith(".epub") -> FileType.EPUB
             lowerName.endsWith(".md") || lowerName.endsWith(".markdown") -> FileType.MARKDOWN
             lowerName.endsWith(".html") || lowerName.endsWith(".htm") -> FileType.HTML
@@ -201,9 +206,9 @@ class DocumentRepository(private val context: Context) {
             lowerName.endsWith(".rtf") -> FileType.RTF
             lowerName.endsWith(".cbz") -> FileType.CBZ
             lowerName.endsWith(".cbr") -> FileType.CBR
-            lowerName.endsWith(".odt") -> FileType.ODT
-            lowerName.endsWith(".ods") -> FileType.ODS
-            lowerName.endsWith(".odp") -> FileType.ODP
+            lowerName.endsWith(".odt") || lowerName.endsWith(".ott") -> FileType.ODT
+            lowerName.endsWith(".ods") || lowerName.endsWith(".ots") -> FileType.ODS
+            lowerName.endsWith(".odp") || lowerName.endsWith(".otp") -> FileType.ODP
             lowerName.endsWith(".djvu") || lowerName.endsWith(".djv") -> FileType.DJVU
             lowerName.endsWith(".mobi") || lowerName.endsWith(".azw3") || lowerName.endsWith(".prc") -> FileType.MOBI
             else -> FileType.UNKNOWN

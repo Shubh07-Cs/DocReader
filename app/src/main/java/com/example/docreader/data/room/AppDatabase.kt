@@ -8,13 +8,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [BookmarkEntity::class, ReadingProgressEntity::class],
-    version = 2,
+    entities = [BookmarkEntity::class, ReadingProgressEntity::class, PageBookmarkEntity::class],
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun bookmarkDao(): BookmarkDao
     abstract fun readingProgressDao(): ReadingProgressDao
+    abstract fun pageBookmarkDao(): PageBookmarkDao
 
     companion object {
         // Keeps existing bookmarks when the reading-progress table is added.
@@ -24,6 +25,23 @@ abstract class AppDatabase : RoomDatabase() {
                     "CREATE TABLE IF NOT EXISTS `reading_progress` (`uri` TEXT NOT NULL, " +
                         "`page` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`uri`))"
                 )
+            }
+        }
+
+        // Adds the page-bookmarks table; existing data is kept.
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `page_bookmarks` (`uri` TEXT NOT NULL, `page` INTEGER NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`uri`, `page`))"
+                )
+            }
+        }
+
+        // Adds the page count to reading progress (for "Page 12 of 80" on Home).
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `reading_progress` ADD COLUMN `total` INTEGER NOT NULL DEFAULT 0")
             }
         }
 
@@ -37,7 +55,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "docreader_database"
                 )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .fallbackToDestructiveMigration()
                 .build()
                 INSTANCE = instance

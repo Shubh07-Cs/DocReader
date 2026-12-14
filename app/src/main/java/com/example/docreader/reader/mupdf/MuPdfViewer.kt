@@ -20,11 +20,13 @@ class MuPdfViewer(context: Context) : FrameLayout(context), ZoomLayout.Host {
     private val zoom = ZoomLayout(context, rv)
     private val lm = LinearLayoutManager(context)
     private val snap = PagerSnapHelper()
+    private val scroller = FastScroller(context)
     private val density = context.resources.displayMetrics.density
 
     private var doc: MuPdfDocument? = null
     private var renderer: PageRenderer? = null
-    private var night = false
+    private var night = false      // dark area around the pages (old behaviour)
+    private var darkPages = false  // "Dark pages" option
     private var pagerMode = false
     private var highlights: Map<Int, List<RectF>> = emptyMap()
     private var current: Pair<Int, RectF>? = null
@@ -47,6 +49,9 @@ class MuPdfViewer(context: Context) : FrameLayout(context), ZoomLayout.Host {
 
     /** Called when a link to a web or mail address is tapped. */
     var onOpenLink: ((String) -> Unit)? = null
+
+    /** A tap that is not on a link: page index (or -1) and position in PDF points. */
+    var onBackgroundTap: ((page: Int, xPts: Float, yPts: Float) -> Unit)? = null
 
     val currentPage: Int
         get() {
@@ -78,6 +83,7 @@ class MuPdfViewer(context: Context) : FrameLayout(context), ZoomLayout.Host {
         rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 reportPage()
+                if (dy != 0) scroller.onScrolled()
             }
 
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -88,11 +94,20 @@ class MuPdfViewer(context: Context) : FrameLayout(context), ZoomLayout.Host {
         addView(zoom, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         zoom.onZoomSettled = { refreshPatches() }
         zoom.host = this
+
+        addView(scroller, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        scroller.pageCountProvider = { doc?.pageCount ?: 0 }
+        scroller.progressProvider = {
+            val range = rv.computeVerticalScrollRange() - rv.computeVerticalScrollExtent()
+            if (range <= 0) 0f else rv.computeVerticalScrollOffset().toFloat() / range
+        }
+        scroller.onDragToPage = { page -> goToPage(page) }
     }
 
     fun setDocument(doc: MuPdfDocument, renderer: PageRenderer, startPage: Int) {
         this.doc = doc
         this.renderer = renderer
+        renderer.night = darkPages
         this.startPage = startPage.coerceIn(0, (doc.pageCount - 1).coerceAtLeast(0))
         if (width > 0) install()
     }
@@ -111,7 +126,7 @@ class MuPdfViewer(context: Context) : FrameLayout(context), ZoomLayout.Host {
         if (w <= 0 || doc == null) return
         if (rv.adapter == null) {
             install()
-        } else if (w != oldw || h != oldh) {
+        } else if (w != oldw || (pagerMode && h != oldh)) {
             val page = currentPage
             rv.adapter?.notifyDataSetChanged()
             rv.post { goToPage(page) }
@@ -130,6 +145,7 @@ class MuPdfViewer(context: Context) : FrameLayout(context), ZoomLayout.Host {
         zoom.panVertical = !enabled
         lm.orientation = if (enabled) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL
         snap.attachToRecyclerView(if (enabled) rv else null)
+        scroller.enabledForMode = !enabled
         rv.invalidateItemDecorations()
         if (doc != null && rv.adapter != null) {
             rv.adapter?.notifyDataSetChanged()
@@ -166,10 +182,30 @@ class MuPdfViewer(context: Context) : FrameLayout(context), ZoomLayout.Host {
         return (points * width / d.pageSize(page)[0]).roundToInt()
     }
 
+    /** Dark mode: only the area around the pages goes dark; pages stay exactly as in the PDF. */
     fun setNight(enabled: Boolean) {
         night = enabled
-        setBackgroundColor(if (enabled) BG_DARK else BG_LIGHT)
+        updateBackground()
+    }
+
+    /** "Dark pages": the pages themselves go dark, photos keep their colours. */
+    fun setDarkPages(enabled: Boolean) {
+        if (darkPages == enabled) return
+        darkPages = enabled
+        renderer?.night = enabled
+        updateBackground()
         forEachPageView { it.night = enabled }
+    }
+
+    fun isDarkPages(): Boolean = darkPages
+
+    private fun updateBackground() {
+        setBackgroundColor(if (night || darkPages) BG_DARK else BG_LIGHT)
+    }
+
+    /** Reloads the text of a page (after OCR). */
+    fun reloadPageText(page: Int) {
+        pageViewFor(page)?.reloadInfo()
     }
 
     // ── Search highlights ────────────────────────────────────────────────────
@@ -335,11 +371,49 @@ class MuPdfViewer(context: Context) : FrameLayout(context), ZoomLayout.Host {
             clearSelection()
             return
         }
-        val pv = pageViewAt(cx, cy) ?: return
+        val pv = pageViewAt(cx, cy)
+        if (pv == null) {
+            onBackgroundTap?.invoke(-1, 0f, 0f)
+            return
+        }
         val p = pv.toPts(cx - pv.left, cy - pv.top)
-        val link = pv.linkAt(p.x, p.y) ?: return
+        val link = pv.linkAt(p.x, p.y)
+        if (link == null) {
+            onBackgroundTap?.invoke(pv.pageIndex, p.x, p.y)
+            return
+        }
         val uri = link.uri
         if (uri != null) onOpenLink?.invoke(uri) else if (link.page >= 0) goToPage(link.page)
+    }
+
+    override fun onEdgeSwipe(direction: Int) {
+        val count = doc?.pageCount ?: return
+        val target = (currentPage + direction).coerceIn(0, count - 1)
+        if (target == currentPage) return
+        clearSelection()
+        zoom.resetZoom()
+        rv.post { rv.smoothScrollToPosition(target) }
+    }
+
+    /** Selected text's page and line rectangles (PDF points), for highlighting. */
+    fun selectionForMarkup(): Pair<Int, List<RectF>>? {
+        val t = selText ?: return null
+        if (selPage < 0 || selS < 0 || selE < selS) return null
+        return selPage to t.selectionRects(selS, selE)
+    }
+
+    /** Top-left of the selection in PDF points (where a note icon goes). */
+    fun selectionStart(): Pair<Int, PointF>? {
+        val t = selText ?: return null
+        if (selPage < 0 || selS < 0) return null
+        val r = t.rect(selS)
+        return selPage to PointF(r.left, (r.top - 22f).coerceAtLeast(0f))
+    }
+
+    /** Draws a page again (after its annotations changed). */
+    fun redrawPage(page: Int) {
+        renderer?.invalidate(page)
+        pageViewFor(page)?.redraw()
     }
 
     // ── Internals ────────────────────────────────────────────────────────────
@@ -392,7 +466,7 @@ class MuPdfViewer(context: Context) : FrameLayout(context), ZoomLayout.Host {
             val h = if (pagerMode) height else (width * size[1] / size[0]).roundToInt()
             val lp = holder.page.layoutParams
             lp.height = h.coerceAtLeast(1)
-            holder.page.night = night
+            holder.page.night = darkPages
             holder.page.bind(position)
             applyHighlights(holder.page)
             applySelection(holder.page)

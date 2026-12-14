@@ -17,13 +17,15 @@
         <!-- Removing hardcoded light surface/background so DayNight works automatically -->
         
         <!-- Status bar -->
-        <item name="android:statusBarColor">@color/surface_light</item>
+        <item name="android:statusBarColor">@color/home_bg</item>
         <item name="android:windowLightStatusBar">true</item>
         
         <!-- Edge to edge -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         
         <!-- Shape appearances -->
+        <item name="materialAlertDialogTheme">@style/DocReader.Dialog</item>
+        <item name="popupMenuStyle">@style/DocReader.Popup</item>
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.DocReader.SmallComponent</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.DocReader.MediumComponent</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.DocReader.LargeComponent</item>
@@ -43,5 +45,45 @@
     <style name="ShapeAppearance.DocReader.LargeComponent" parent="ShapeAppearance.Material3.LargeComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
+    </style>
+
+    <!-- Home screen -->
+    <style name="HomeChip" parent="Widget.Material3.Chip.Filter">
+        <item name="checkedIconVisible">false</item>
+        <item name="chipBackgroundColor">@color/chip_bg</item>
+        <item name="chipStrokeColor">@color/home_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">20dp</item>
+        <item name="chipIconSize">8dp</item>
+        <item name="chipIconVisible">true</item>
+        <item name="iconStartPadding">6dp</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="HomeSection">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textColor">@color/home_section</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+    <style name="HomeNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/home_nav_pill</item>
+    </style>
+
+    <style name="DocReader.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/DocReader.DialogShape</item>
+        <item name="colorSurfaceContainerHigh">@color/home_card</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+        <item name="colorPrimary">@color/home_accent</item>
+    </style>
+    <style name="DocReader.DialogShape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+    <style name="DocReader.Popup" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/bg_popup</item>
     </style>
 </resources>

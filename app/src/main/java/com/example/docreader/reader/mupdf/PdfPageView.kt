@@ -69,9 +69,15 @@ class PdfPageView(
 
     var night = false
         set(value) {
+            if (field == value) return
             field = value
-            bitmapPaint.colorFilter = if (value) ColorMatrixColorFilter(DARK) else null
+            // The page images are drawn differently in dark mode, so draw them again.
+            baseJob?.cancel(); baseJob = null
+            patchJob?.cancel(); patchJob = null
+            base = null
+            patch = null
             invalidate()
+            ensureBase()
         }
 
     fun bind(page: Int) {
@@ -178,6 +184,23 @@ class PdfPageView(
         }
     }
 
+    /** Draws the page again (after annotations changed). */
+    fun redraw() {
+        baseJob?.cancel(); baseJob = null
+        patchJob?.cancel(); patchJob = null
+        base = null
+        patch = null
+        invalidate()
+        ensureBase()
+    }
+
+    /** Loads the page's text again (after OCR added text to it). */
+    fun reloadInfo() {
+        infoJob?.cancel(); infoJob = null
+        info = null
+        ensureInfo()
+    }
+
     private fun ensureInfo() {
         val page = pageIndex
         if (page < 0 || info != null || infoJob != null) return
@@ -245,7 +268,7 @@ class PdfPageView(
         canvas.save()
         canvas.translate(pageLeft.toFloat(), pageTop.toFloat())
 
-        fillPaint.color = if (night) Color.rgb(18, 18, 18) else Color.WHITE
+        fillPaint.color = if (night) DarkPage.BACKGROUND else Color.WHITE
         canvas.drawRect(0f, 0f, pageW.toFloat(), pageH.toFloat(), fillPaint)
         base?.let {
             dest.set(0f, 0f, pageW.toFloat(), pageH.toFloat())
@@ -282,18 +305,5 @@ class PdfPageView(
 
     companion object {
         private const val MAX_PATCH_PIXELS = 12_000_000f
-
-        /**
-         * Dark mode: flips brightness but keeps each colour's hue, so photos and coloured
-         * charts stay recognisable (white page -> dark, black text -> light).
-         */
-        private val DARK = ColorMatrix(
-            floatArrayOf(
-                0.574f, -1.430f, -0.144f, 0f, 255f,
-                -0.426f, -0.430f, -0.144f, 0f, 255f,
-                -0.426f, -1.430f, 0.856f, 0f, 255f,
-                0f, 0f, 0f, 1f, 0f
-            )
-        )
     }
 }

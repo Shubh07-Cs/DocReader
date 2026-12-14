@@ -55,6 +55,7 @@ class ReaderFragment : Fragment() {
 
         if (documentUri != null && fileTypeString != null) {
             val uri = Uri.parse(documentUri)
+            try { com.example.docreader.data.room.ReadingProgressRepository(requireContext()).touch(documentUri!!) } catch (_: Throwable) {}
             fileType = try {
                 FileType.valueOf(fileTypeString)
             } catch (e: Exception) {
@@ -144,7 +145,7 @@ class ReaderFragment : Fragment() {
     
     private fun updateBookmarkIcon(item: MenuItem?) {
         if (item == null) return
-        val iconRes = if (isBookmarked) android.R.drawable.btn_star_big_on else android.R.drawable.btn_star_big_off
+        val iconRes = if (isBookmarked) R.drawable.ic_bookmark_on else R.drawable.ic_bookmark_off
         item.icon = ContextCompat.getDrawable(requireContext(), iconRes)
     }
 

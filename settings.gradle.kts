@@ -27,5 +27,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "DocReader"
 include(":app")
-include(":lib")
-include(":jni")
+

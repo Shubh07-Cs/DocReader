@@ -1,24 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item
-        android:id="@+id/action_search_doc"
-        android:icon="@android:drawable/ic_menu_search"
-        android:title="Search"
-        app:showAsAction="ifRoom" />
-    <item
-        android:id="@+id/action_bookmark"
-        android:icon="@android:drawable/btn_star_big_off"
-        android:title="Bookmark"
-        app:showAsAction="ifRoom" />
-    <item
-        android:id="@+id/action_share_doc"
-        android:icon="@android:drawable/ic_menu_share"
-        android:title="Share"
-        app:showAsAction="ifRoom" />
-    <item
-        android:id="@+id/action_copy_text"
-        android:icon="@android:drawable/ic_menu_edit"
-        android:title="Copy Text"
-        app:showAsAction="ifRoom" />
+    <item android:id="@+id/action_search_doc" android:icon="@drawable/ic_search" android:title="Search" app:showAsAction="always" />
+    <item android:id="@+id/action_bookmark" android:icon="@drawable/ic_bookmark_off" android:title="Bookmark" app:showAsAction="always" />
+    <item android:id="@+id/action_share_doc" android:title="Share" app:showAsAction="never" />
+    <item android:id="@+id/action_copy_text" android:title="Copy text" app:showAsAction="never" />
+    <item android:id="@+id/action_dark_mode" android:title="Dark mode" app:showAsAction="never" />
 </menu>

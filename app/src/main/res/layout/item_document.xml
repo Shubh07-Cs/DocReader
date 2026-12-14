@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -10,86 +9,82 @@
         android:id="@+id/content_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:gravity="top"
-        android:paddingHorizontal="16dp"
         android:paddingVertical="12dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:background="?attr/selectableItemBackground">
+        android:paddingStart="16dp"
+        android:paddingEnd="4dp">
 
-        <!-- Icon pinned to top so it stays aligned when text wraps -->
         <FrameLayout
-            android:id="@+id/icon_container"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginEnd="14dp"
-            android:layout_gravity="top">
+            android:layout_width="44dp"
+            android:layout_height="44dp">
 
             <View
                 android:id="@+id/icon_background"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@drawable/bg_circular_icon"
-                android:alpha="0.0" />
+                android:background="@drawable/bg_tile" />
 
             <ImageView
                 android:id="@+id/icon_file_type"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:layout_gravity="center"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_pdf" />
         </FrameLayout>
 
-        <!-- Filename — wraps naturally up to 3 lines -->
-        <TextView
-            android:id="@+id/text_doc_name"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
             android:layout_weight="1"
-            android:layout_gravity="center_vertical"
-            android:text="Document Name.pdf"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textSize="15sp"
-            android:maxLines="3"
-            android:ellipsize="end"
-            android:lineSpacingExtra="2dp"
-            tools:text="OJ_15_43_128_2023-24_0901202517527512.pdf" />
+            android:orientation="vertical">
 
-        <!-- 3-dot overflow menu button -->
-        <ImageView
-            android:id="@+id/btn_more"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_gravity="center_vertical"
-            android:padding="6dp"
-            android:src="@drawable/ic_more_vert"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true"
-            android:contentDescription="More options" />
+            <TextView
+                android:id="@+id/text_doc_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:textColor="@color/home_text"
+                android:textSize="15sp" />
 
-        <!-- Hidden but kept so adapter code doesn't crash -->
-        <TextView
-            android:id="@+id/text_doc_info"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:visibility="gone" />
+            <TextView
+                android:id="@+id/text_doc_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:singleLine="true"
+                android:textColor="@color/home_text2"
+                android:textSize="12.5sp" />
+        </LinearLayout>
 
         <ImageView
             android:id="@+id/icon_bookmark"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:visibility="gone" />
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="8dp"
+            android:contentDescription="Bookmarked"
+            android:src="@drawable/ic_star"
+            app:tint="@color/home_star" />
 
+        <ImageView
+            android:id="@+id/btn_more"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="More options"
+            android:padding="9dp"
+            android:src="@drawable/ic_more_vert"
+            app:tint="@color/home_text2" />
     </LinearLayout>
 
-    <!-- Thin separator line, indented to align with filename -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginStart="66dp"
+        android:layout_marginStart="74dp"
         android:layout_marginEnd="16dp"
         android:background="@color/divider_line" />
-
 </LinearLayout>
