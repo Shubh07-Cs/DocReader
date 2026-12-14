@@ -51,6 +51,9 @@ class ReaderFragment : Fragment() {
         val docName = arguments?.getString("documentName") ?: "Document"
         isBookmarked = arguments?.getBoolean("isBookmarked") ?: false
 
+        // Keep the screen awake while reading (released automatically when this screen closes).
+        binding.root.keepScreenOn = true
+
         setupToolbar(docName)
 
         if (documentUri != null && fileTypeString != null) {

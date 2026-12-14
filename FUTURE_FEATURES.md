@@ -10,7 +10,7 @@ Planned features that are not built yet. Move an item to "Done" when it ships.
   - [ ] Remember OCR text after the file is closed (store it per file and page).
   - [ ] Make OCR text searchable (search currently only finds the PDF's own text).
   - [ ] Option to OCR the whole document (with progress and cancel).
-- [ ] **Keep screen on** while reading, as a setting.
+- [x] **Keep screen on** while reading (always on for now; an on/off setting is still to do).
 
 ### Nice to have (some competitors have these)
 - [ ] **Fill PDF forms and add a signature** (WPS and Adobe have this).
