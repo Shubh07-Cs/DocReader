@@ -1,12 +1,17 @@
 name: Build and Publish Android Release
 
 on:
+  # Automatic: pushing a tag like v1.0 builds and publishes that release.
+  push:
+    tags:
+      - 'v*'
+  # Manual: still available from the Actions tab.
   workflow_dispatch:
     inputs:
       version_name:
-        description: '0.2.2'
+        description: 'Version name, e.g. 1.0 (no v)'
         required: true
-        default: '0.2.0'
+        default: '1.0'
       release_notes:
         description: 'Release Notes (Shown in App Update Dialog)'
         required: true
@@ -23,6 +28,28 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      - name: Work out version and release notes
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            NOTES=$(python3 -c "import json;print(json.load(open('update.json')).get('changeLog','New release'))")
+          else
+            VERSION="${{ github.event.inputs.version_name }}"
+            NOTES="${{ github.event.inputs.release_notes }}"
+          fi
+          GRADLE_VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          if [ "$VERSION" != "$GRADLE_VERSION" ]; then
+            echo "Tag/version ($VERSION) does not match versionName in app/build.gradle.kts ($GRADLE_VERSION). Update it first."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          {
+            echo "notes<<EOF_NOTES"
+            echo "$NOTES"
+            echo "EOF_NOTES"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Setup Java JDK
         uses: actions/setup-java@v4
@@ -54,17 +81,17 @@ jobs:
 
       - name: Rename APKs for Clarity
         run: |
-          mv app/build/outputs/apk/release/app-arm64-v8a-release.apk "app/build/outputs/apk/release/DocReader-v${{ github.event.inputs.version_name }}-arm64-v8a.apk"
-          mv app/build/outputs/apk/release/app-armeabi-v7a-release.apk "app/build/outputs/apk/release/DocReader-v${{ github.event.inputs.version_name }}-armeabi-v7a.apk"
-          mv app/build/outputs/apk/release/app-x86_64-release.apk "app/build/outputs/apk/release/DocReader-v${{ github.event.inputs.version_name }}-x86_64.apk"
-          mv app/build/outputs/apk/release/app-x86-release.apk "app/build/outputs/apk/release/DocReader-v${{ github.event.inputs.version_name }}-x86.apk"
+          mv app/build/outputs/apk/release/app-arm64-v8a-release.apk "app/build/outputs/apk/release/DocReader-v${{ steps.meta.outputs.version }}-arm64-v8a.apk"
+          mv app/build/outputs/apk/release/app-armeabi-v7a-release.apk "app/build/outputs/apk/release/DocReader-v${{ steps.meta.outputs.version }}-armeabi-v7a.apk"
+          mv app/build/outputs/apk/release/app-x86_64-release.apk "app/build/outputs/apk/release/DocReader-v${{ steps.meta.outputs.version }}-x86_64.apk"
+          mv app/build/outputs/apk/release/app-x86-release.apk "app/build/outputs/apk/release/DocReader-v${{ steps.meta.outputs.version }}-x86.apk"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.event.inputs.version_name }}
-          name: DocReader v${{ github.event.inputs.version_name }}
-          body: ${{ github.event.inputs.release_notes }}
+          tag_name: v${{ steps.meta.outputs.version }}
+          name: DocReader v${{ steps.meta.outputs.version }}
+          body: ${{ steps.meta.outputs.notes }}
           draft: false
           prerelease: false
           files: |
