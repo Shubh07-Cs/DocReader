@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "1.1",
+  "versionCode": 8,
+  "versionName": "1.0",
   "downloadUrl": "https://github.com/Shubh07-Cs/DocReader/releases/tag/v1.1",
   "changeLog": "New design for Home and Reader, with Recent and Bookmarks tabs and a Continue reading card.\nRebuilt PDF, Word, PowerPoint and Excel readers, plus EPUB, comics, text, Markdown, RTF, JSON, XML and OpenDocument files.\nFaster return to Home, a new app icon and an About page."
 }
