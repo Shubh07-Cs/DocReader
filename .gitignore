@@ -18,3 +18,8 @@ local.properties
 *.aab
 *.dm
 output-metadata.json
+
+# Release signing key and secrets: never commit
+signing/
+*.jks
+*.keystore
